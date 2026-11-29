@@ -1,0 +1,24 @@
+# Raw dataset (download manually from UCI, never commit)
+data/raw/*
+!data/raw/.gitkeep
+
+# Generated results and logs
+outputs/
+logs/
+*.joblib
+*.pkl
+
+# Python / tooling
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/
+.venv/
+venv/
+.env
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

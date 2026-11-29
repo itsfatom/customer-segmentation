@@ -1,0 +1,92 @@
+# AI-assisted reference code (see original project disclosure).
+# Student 1: Fatima Alhajri - review, test and explain: Central YAML configuration
+
+# =============================================================================
+# Customer Segmentation (ARTI303) - project configuration
+# -----------------------------------------------------------------------------
+# Every path, column name, cleaning rule and model setting lives here so that
+# the Python code contains no hard-coded paths or "magic numbers".
+# Relative paths are resolved from the project root (the folder of this file).
+# =============================================================================
+
+paths:
+  raw_data: data/raw/online_retail_II.xlsx          # downloaded manually, NOT committed
+  cache_file: data/raw/online_retail_II_cache.csv    # fast CSV copy of both Excel sheets
+  sample_data: data/sample/online_retail_sample.csv  # small committed sample for demo/tests
+  output_dir: outputs                                # generated CSVs, model, summary
+  figures_dir: reports/figures                       # PNG charts for the report
+  log_file: logs/app.log
+
+logging:
+  level: INFO
+
+data:
+  # Online Retail II stores each year in its own sheet; both are concatenated.
+  sheet_names:
+    - "Year 2009-2010"
+    - "Year 2010-2011"
+  # Internal column name -> list of accepted source names.
+  # v2 = Online Retail II (UCI 502), v1 = older Online Retail (UCI 352).
+  column_mapping:
+    Invoice:     ["Invoice", "InvoiceNo"]
+    StockCode:   ["StockCode"]
+    Description: ["Description"]
+    Quantity:    ["Quantity"]
+    InvoiceDate: ["InvoiceDate"]
+    Price:       ["Price", "UnitPrice"]
+    CustomerID:  ["Customer ID", "CustomerID"]
+    Country:     ["Country"]
+  required_columns: [Invoice, StockCode, Quantity, InvoiceDate, Price, CustomerID]
+  cancellation_prefix: "C"
+  # Validation fails if more than this share of InvoiceDate values cannot be parsed.
+  max_unparseable_date_ratio: 0.5
+
+cleaning:
+  # Stock codes that are not real products (postage, fees, manual adjustments ...).
+  non_product_codes:
+    - POST
+    - DOT
+    - D
+    - M
+    - C2
+    - C3
+    - CRUK
+    - S
+    - B
+    - PADS
+    - ADJUST
+    - ADJUST2
+    - AMAZONFEE
+    - BANK CHARGES
+    - SP1002
+  # Regular-expression patterns for families of non-product codes.
+  non_product_patterns:
+    - "^GIFT_"    # gift vouchers
+    - "^TEST"     # test transactions
+  # Outlier handling at the customer-RFM level (applied after RFM is computed):
+  #   iqr_cap        -> cap values above Q3 + iqr_factor * IQR (no customer is removed)
+  #   percentile_cap -> cap values above the given percentile
+  #   none           -> keep values unchanged
+  outliers:
+    strategy: iqr_cap
+    columns: [Frequency, Monetary]   # Recency is naturally bounded by the date range
+    iqr_factor: 3.0
+    percentile: 0.99
+
+sample:
+  n_customers: 400            # whole customers sampled -> RFM stays meaningful
+  missing_id_ratio: 0.02      # share of extra rows without Customer ID (to demo cleaning)
+  seed: 42
+
+model:
+  random_seed: 42
+  k_min: 2
+  k_max: 10
+  default_k: 4
+  n_init: 10                  # K-Means restarts
+  min_customers: 20           # fewer customers -> clustering is refused
+  stability_seeds: [1, 2, 3, 4, 5]
+  # Segment naming thresholds (z-scores of the cluster's average log-RFM)
+  naming:
+    champion_value_z: 0.75    # avg F/M z-score needed to be "Champions"
+    at_risk_value_z: -0.25    # non-recent clusters above this are "At Risk", else "Hibernating / Lost"
