@@ -1,6 +1,6 @@
-# Team starter: original proposed division
+# Team Tasks and Responsibilities
 
-This is an intentionally incomplete revision of the existing AI-assisted project. Assignments are planned implementation tasks, not a record of past authorship. Each student must implement her own TODOs, review the retained AI-assisted portions, and report actual contributions and assistance.
+This document outlines the tasks and responsibilities of each team member in the Customer Segmentation project. It provides a clear division of work, identifies the assigned files and functions, and explains the workflow for implementation, testing, and collaboration through GitHub.
 
 ## Responsibilities
 
