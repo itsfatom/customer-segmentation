@@ -42,12 +42,10 @@ logger = get_logger(__name__)
 
 # Business segment names and the marketing actions recommended for each.
 # TODO (Student 5: Noura Alsultan): Write marketing recommendations for each segment.
-SEGMENT_RECOMMENDATIONS: dict[str, list[str]] = {}
-
 
 def segment_recommendations(segment_name: str) -> list[str]:
     """Return the marketing actions for a segment name (suffixes like " (2)" are ignored)."""
-  SEGMENT_RECOMMENDATIONS: dict[str, list[str]] = {
+SEGMENT_RECOMMENDATIONS: dict[str, list[str]] = {
     "Champions": [
         "Reward them with a VIP / loyalty programme and early access to new products.",
         "Ask for reviews and referrals - they are the best brand ambassadors.",
@@ -266,13 +264,6 @@ def cluster_profiles(rfm_with_labels: pd.DataFrame) -> pd.DataFrame:
     return profiles.sort_index()
 
 
-def _base_segment_name(z_r: float, z_f: float, z_m: float,
-                       champion_value_z: float, at_risk_value_z: float) -> str:
-    """Rule that maps a cluster's relative R/F/M position to a business name.
-
-    * recent = below-average Recency (z_r < 0, i.e. bought more recently)
-    * value  = average of the Frequency and Monetary z-scores
-    """
     # TODO (Student 5: Noura Alsultan): Implement _base_segment_name using the documented interface.
 def _base_segment_name(z_r: float, z_f: float, z_m: float,
                        champion_value_z: float, at_risk_value_z: float) -> str:
