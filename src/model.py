@@ -154,14 +154,21 @@ def plot_k_evaluation(metrics: pd.DataFrame, chosen_k: int | None = None) -> Fig
 def plot_elbow(metrics: pd.DataFrame) -> Figure:
     """Elbow curve only (inertia vs. k)."""
     # TODO (Student 5: Noura Alsultan): Implement plot_elbow using the documented interface.
-    raise NotImplementedError("Student 5: Noura Alsultan - implement this section")
+    fig, ax = plt.subplots(figsize=(6, 4))
+    ax.plot(metrics["k"], metrics["inertia"], marker="o")
+    ax.set(title="Elbow method", xlabel="k", ylabel="Inertia")
+    fig.tight_layout()
+    return fig
 
 
 def plot_silhouette(metrics: pd.DataFrame) -> Figure:
     """Silhouette curve only (silhouette vs. k)."""
     # TODO (Student 5: Noura Alsultan): Implement plot_silhouette using the documented interface.
-    raise NotImplementedError("Student 5: Noura Alsultan - implement this section")
-
+    fig, ax = plt.subplots(figsize=(6, 4))
+    ax.plot(metrics["k"], metrics["silhouette"], marker="o", color="#e07a5f")
+    ax.set(title="Silhouette score by k", xlabel="k", ylabel="Silhouette")
+    fig.tight_layout()
+    return fig
 
 # --------------------------------------------------------------------------- #
 # Training
@@ -238,7 +245,17 @@ def cluster_profiles(rfm_with_labels: pd.DataFrame) -> pd.DataFrame:
         One row per cluster, sorted by cluster id.
     """
     # TODO (Student 5: Noura Alsultan): Compute group sizes, percentages, mean/median RFM and revenue shares.
-    raise NotImplementedError("Student 5: Noura Alsultan - implement this section")
+    df = rfm_with_labels
+    grouped = df.groupby("Cluster")
+    profiles = pd.DataFrame({
+        "n_customers": grouped.size(),
+        "pct_customers": (grouped.size() / len(df) * 100).round(2),
+    })
+    for col in RFM_COLUMNS:
+        profiles[f"{col}_mean"] = grouped[col].mean().round(2)
+        profiles[f"{col}_median"] = grouped[col].median().round(2)
+    total_revenue = df["Monetary"].sum()
+    profiles["pct_revenue"] = (grouped["Monetary"].sum() / total_revenue * 100).round(2)
 
     # AI-assisted reference code (see original project disclosure).
     # Student 5: Noura Alsultan - review, test and explain: Log-RFM z-score calculation
@@ -257,7 +274,24 @@ def _base_segment_name(z_r: float, z_f: float, z_m: float,
     * value  = average of the Frequency and Monetary z-scores
     """
     # TODO (Student 5: Noura Alsultan): Implement _base_segment_name using the documented interface.
-    raise NotImplementedError("Student 5: Noura Alsultan - implement this section")
+def _base_segment_name(z_r: float, z_f: float, z_m: float,
+                       champion_value_z: float, at_risk_value_z: float) -> str:
+    """Rule that maps a cluster's relative R/F/M position to a business name.
+
+    * recent = below-average Recency (z_r < 0, i.e. bought more recently)
+    * value  = average of the Frequency and Monetary z-scores
+    """
+    recent = z_r < 0
+    value = (z_f + z_m) / 2
+    if recent and value >= champion_value_z:
+        return "Champions"
+    if recent and value > 0:
+        return "Loyal Customers"
+    if recent:
+        return "New / Promising"
+    if value > at_risk_value_z:
+        return "At Risk"
+    return "Hibernating / Lost"
 
 
 # AI-assisted reference code (see original project disclosure).
@@ -333,13 +367,32 @@ def plot_clusters_pca(X: np.ndarray, labels: np.ndarray,
 def plot_snake(profiles: pd.DataFrame, names: dict[int, str] | None = None) -> Figure:
     """Snake plot: relative (z-scored) R, F, M of each cluster."""
     # TODO (Student 5: Noura Alsultan): Implement plot_snake using the documented interface.
-    raise NotImplementedError("Student 5: Noura Alsultan - implement this section")
+    z_cols = [f"z_{c}" for c in RFM_COLUMNS]
+    fig, ax = plt.subplots(figsize=(8, 5))
+    for cluster, row in profiles[z_cols].iterrows():
+        label = names.get(int(cluster), str(cluster)) if names else f"Cluster {cluster}"
+        ax.plot(RFM_COLUMNS, row.values, marker="o", label=label)
+    ax.axhline(0, color="grey", linewidth=0.8)
+    ax.set(title="Snake plot of segments (z-score of log RFM; Recency: lower = more recent)",
+           ylabel="Standard deviations from average")
+    ax.legend(fontsize=8)
+    fig.tight_layout()
+    return fig
 
 
 def plot_segment_bars(profiles: pd.DataFrame, names: dict[int, str]) -> Figure:
     """Bar chart comparing each segment's share of customers vs. share of revenue."""
     # TODO (Student 5: Noura Alsultan): Implement plot_segment_bars using the documented interface.
-    raise NotImplementedError("Student 5: Noura Alsultan - implement this section")
+    labels = [names[int(c)] for c in profiles.index]
+    x = np.arange(len(labels))
+    fig, ax = plt.subplots(figsize=(9, 4.5))
+    ax.bar(x - 0.2, profiles["pct_customers"], width=0.4, label="% of customers", color="#2a6f97")
+    ax.bar(x + 0.2, profiles["pct_revenue"], width=0.4, label="% of revenue", color="#e07a5f")
+    ax.set_xticks(x, labels, rotation=20, ha="right")
+    ax.set(title="Segment size vs. revenue contribution", ylabel="%")
+    ax.legend()
+    fig.tight_layout()
+    return fig
 
 
 # --------------------------------------------------------------------------- #
@@ -411,7 +464,22 @@ def validate_rfm_input(recency: float, frequency: float, monetary: float) -> Non
         ValueError: If a value is missing, not numeric, or out of range.
     """
     # TODO (Student 5: Noura Alsultan): Implement validate_rfm_input using the documented interface.
-    raise NotImplementedError("Student 5: Noura Alsultan - implement this section")
+    values = {"Recency": recency, "Frequency": frequency, "Monetary": monetary}
+    for name, value in values.items():
+        if value is None or isinstance(value, bool):
+            raise ValueError(f"{name} is required and must be a number.")
+        try:
+            number = float(value)
+        except (TypeError, ValueError) as exc:
+            raise ValueError(f"{name} must be a number, got {value!r}.") from exc
+        if not np.isfinite(number):
+            raise ValueError(f"{name} must be a finite number.")
+    if float(recency) < 0:
+        raise ValueError("Recency (days since last purchase) cannot be negative.")
+    if float(frequency) < 1:
+        raise ValueError("Frequency must be at least 1 order.")
+    if float(monetary) <= 0:
+        raise ValueError("Monetary (total spend) must be greater than 0.")
 
 
 # AI-assisted reference code (see original project disclosure).
