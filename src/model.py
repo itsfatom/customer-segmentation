@@ -134,8 +134,22 @@ def best_k_by_silhouette(metrics: pd.DataFrame) -> int:
 def plot_k_evaluation(metrics: pd.DataFrame, chosen_k: int | None = None) -> Figure:
     """Plot the elbow (inertia), silhouette, Davies-Bouldin and Calinski-Harabasz curves."""
     # TODO (Student 5: Noura Alsultan): Implement plot_k_evaluation using the documented interface.
-    raise NotImplementedError("Student 5: Noura Alsultan - implement this section")
-
+    specs = [
+        ("inertia", "Elbow method (inertia, lower = tighter)"),
+        ("silhouette", "Silhouette score (higher = better)"),
+        ("davies_bouldin", "Davies-Bouldin index (lower = better)"),
+        ("calinski_harabasz", "Calinski-Harabasz score (higher = better)"),
+    ]
+    fig, axes = plt.subplots(2, 2, figsize=(12, 8))
+    for ax, (col, title) in zip(axes.ravel(), specs):
+        ax.plot(metrics["k"], metrics[col], marker="o", color="#2a6f97")
+        if chosen_k is not None and chosen_k in set(metrics["k"]):
+            ax.axvline(chosen_k, color="#e07a5f", linestyle="--", label=f"chosen k = {chosen_k}")
+            ax.legend()
+        ax.set(title=title, xlabel="k (number of clusters)", ylabel=col)
+        ax.set_xticks(metrics["k"])
+    fig.tight_layout()
+    return fig
 
 def plot_elbow(metrics: pd.DataFrame) -> Figure:
     """Elbow curve only (inertia vs. k)."""
