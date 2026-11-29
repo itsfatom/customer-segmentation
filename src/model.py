@@ -47,8 +47,33 @@ SEGMENT_RECOMMENDATIONS: dict[str, list[str]] = {}
 
 def segment_recommendations(segment_name: str) -> list[str]:
     """Return the marketing actions for a segment name (suffixes like " (2)" are ignored)."""
-    # TODO (Student 5: Noura Alsultan): Implement segment_recommendations using the documented interface.
-    raise NotImplementedError("Student 5: Noura Alsultan - implement this section")
+  SEGMENT_RECOMMENDATIONS: dict[str, list[str]] = {
+    "Champions": [
+        "Reward them with a VIP / loyalty programme and early access to new products.",
+        "Ask for reviews and referrals - they are the best brand ambassadors.",
+    ],
+    "Loyal Customers": [
+        "Up-sell higher-value products and bundles based on past purchases.",
+        "Offer loyalty points to move them towards Champion status.",
+    ],
+    "New / Promising": [
+        "Send an onboarding series with a second-order discount to build the habit.",
+        "Recommend best-selling products related to their first purchase.",
+    ],
+    "At Risk": [
+        "Launch a personalised win-back campaign with a time-limited discount.",
+        "Contact them to ask for feedback on why they stopped ordering.",
+    ],
+    "Hibernating / Lost": [
+        "Include them only in low-cost re-activation emails (seasonal offers).",
+        "Do not spend large budgets; focus resources on more active segments.",
+    ],
+}
+
+def segment_recommendations(segment_name: str) -> list[str]:
+    """Return the marketing actions for a segment name (suffixes like " (2)" are ignored)."""
+    base = segment_name.split(" (")[0]
+    return SEGMENT_RECOMMENDATIONS.get(base, ["Review this segment manually."])
 
 
 # --------------------------------------------------------------------------- #
