@@ -39,7 +39,23 @@ def compute_rfm(df: pd.DataFrame, snapshot_date: pd.Timestamp | None = None) -> 
         InsufficientDataError: If ``df`` is empty.
     """
     # TODO (Student 4: Sarah Alshmrani): Implement compute_rfm using the documented interface.
-    raise NotImplementedError("Student 4: Sarah Alshmrani - implement this section")
+    if df.empty:
+        raise InsufficientDataError("No transactions available to compute RFM.")
+
+    if snapshot_date is None:
+        snapshot_date = df["InvoiceDate"].max().normalize() + pd.Timedelta(days=1)
+    logger.info("RFM snapshot date: %s", snapshot_date.date())
+
+    rfm = df.groupby("CustomerID").agg(
+        LastPurchase=("InvoiceDate", "max"),
+        Frequency=("Invoice", "nunique"),
+        Monetary=("TotalPrice", "sum"),
+    )
+    # Days are counted on calendar dates, so the time of day does not matter.
+    rfm["Recency"] = (snapshot_date - rfm["LastPurchase"].dt.normalize()).dt.days
+    rfm = rfm[RFM_COLUMNS].astype({"Recency": int, "Frequency": int, "Monetary": float})
+    logger.info("RFM computed for %d customers", len(rfm))
+    return rfm
 
 
 def check_enough_customers(rfm: pd.DataFrame, min_customers: int, k: int | None = None) -> None:
@@ -54,7 +70,13 @@ def check_enough_customers(rfm: pd.DataFrame, min_customers: int, k: int | None 
         InsufficientDataError: If there are too few customers.
     """
     # TODO (Student 4: Sarah Alshmrani): Implement check_enough_customers using the documented interface.
-    raise NotImplementedError("Student 4: Sarah Alshmrani - implement this section")
+    n = len(rfm)
+    needed = max(min_customers, (k or 0) + 1)
+    if n < needed:
+        raise InsufficientDataError(
+            f"Only {n} customer(s) found after cleaning; at least {needed} are needed "
+            "for clustering. Please use a larger dataset."
+        )
 
 
 # AI-assisted reference code (see original project disclosure).
@@ -86,10 +108,12 @@ def transform_rfm(rfm: pd.DataFrame) -> tuple[np.ndarray, StandardScaler]:
     # Student 4: Sarah Alshmrani - review, test and explain: Apply log transform
     logged = log_transform(rfm)
     # TODO (Student 4: Sarah Alshmrani): Fit StandardScaler to logged values, log shape and return scaled array and fitted scaler.
-    raise NotImplementedError("Student 4: Sarah Alshmrani - implement this section")
-
+    scaler = StandardScaler()
+    X = scaler.fit_transform(logged.to_numpy())
+    logger.info("Scaled feature matrix: %s", X.shape)
+    return X, scaler
 
 def transform_new(rfm: pd.DataFrame, scaler: StandardScaler) -> np.ndarray:
     """Apply the *already fitted* log + scaling to new customers (no refitting)."""
     # TODO (Student 4: Sarah Alshmrani): Implement transform_new using the documented interface.
-    raise NotImplementedError("Student 4: Sarah Alshmrani - implement this section")
+    return scaler.transform(log_transform(rfm).to_numpy())

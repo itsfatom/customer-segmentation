@@ -93,7 +93,14 @@ def _transform(config: dict[str, Any], rfm: pd.DataFrame, k: int
                ) -> tuple[np.ndarray, StandardScaler, dict[str, float]]:
     """Check size, cap outliers (customer level), log-transform and scale."""
     # TODO (Student 4: Sarah Alshmrani): Implement _transform using the documented interface.
-    raise NotImplementedError("Student 4: Sarah Alshmrani - implement this section")
+    features.check_enough_customers(rfm, config["model"].get("min_customers", 20), k)
+    out_cfg = config["cleaning"].get("outliers", {})
+    caps = cleaning.compute_outlier_caps(
+        rfm, out_cfg.get("columns", []), out_cfg.get("strategy", "none"),
+        out_cfg.get("iqr_factor", 3.0), out_cfg.get("percentile", 0.99),
+    )
+    X, scaler = features.transform_rfm(cleaning.apply_outlier_caps(rfm, caps))
+    return X, scaler, caps
 
 
 def _k_range(config: dict[str, Any], n_customers: int) -> list[int]:
