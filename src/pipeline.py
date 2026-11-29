@@ -70,8 +70,23 @@ def _load_validate(
     config: dict[str, Any], data_path: str | Path | None, df: pd.DataFrame | None
 ) -> tuple[pd.DataFrame, dict[str, Any]]:
     """Load from a path (or use a given DataFrame), standardize and validate."""
-    # TODO (Student 1: Fatima Alhajri): Implement _load_validate using the documented interface.
-    raise NotImplementedError("Student 1: Fatima Alhajri - implement this section")
+
+    # Student 1: Fatima Alhajri
+    # Responsibility: Integrating data loading and validation into the pipeline.
+
+    data_cfg = config["data"]
+
+    if df is None:
+        return data_loader.load_and_validate(config, data_path)
+
+    df = data_loader.standardize_columns(df, data_cfg["column_mapping"])
+
+    report = data_loader.validate_data(
+        df, data_cfg["required_columns"], data_cfg.get("cancellation_prefix", "C"),
+        data_cfg.get("max_unparseable_date_ratio", 0.5),
+    )
+
+    return df, report
 
 
 def _transform(config: dict[str, Any], rfm: pd.DataFrame, k: int
@@ -83,8 +98,12 @@ def _transform(config: dict[str, Any], rfm: pd.DataFrame, k: int
 
 def _k_range(config: dict[str, Any], n_customers: int) -> list[int]:
     """Candidate k values from the config, limited by the number of customers."""
-    # TODO (Student 1: Fatima Alhajri): Implement _k_range using the documented interface.
-    raise NotImplementedError("Student 1: Fatima Alhajri - implement this section")
+
+    # Student 1: Fatima Alhajri
+    # Responsibility: Defining the range of candidate cluster numbers.
+
+    m = config["model"]
+    return [k for k in range(m["k_min"], m["k_max"] + 1) if k < n_customers]
 
 
 def build_summary(result: PipelineResult) -> str:
