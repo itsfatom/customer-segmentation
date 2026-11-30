@@ -26,8 +26,7 @@ logger = get_logger(__name__)
 # --------------------------------------------------------------------------- #
 def drop_duplicates(df: pd.DataFrame) -> pd.DataFrame:
     """Remove exact duplicate rows (the same line recorded twice)."""
-    # TODO (Student 2: Baraa Derbaa): Implement drop_duplicates using the documented interface.
-    raise NotImplementedError("Student 2: Baraa Derbaa - implement this section")
+    return df.drop_duplicates().reset_index(drop=True)
 
 
 def drop_missing_customer_id(df: pd.DataFrame) -> pd.DataFrame:
@@ -37,8 +36,10 @@ def drop_missing_customer_id(df: pd.DataFrame) -> pd.DataFrame:
     IDs are read as floats (e.g. ``13085.0``); converting to ``"13085"`` gives
     a clean, stable key.
     """
-    # TODO (Student 2: Baraa Derbaa): Implement drop_missing_customer_id using the documented interface.
-    raise NotImplementedError("Student 2: Baraa Derbaa - implement this section")
+    ids = pd.to_numeric(df["CustomerID"], errors="coerce")
+    out = df.loc[ids.notna()].copy()
+    out["CustomerID"] = ids[ids.notna()].astype("int64").astype(str).to_numpy()
+    return out.reset_index(drop=True)
 
 
 def remove_cancellations(df: pd.DataFrame, prefix: str = "C") -> pd.DataFrame:
@@ -47,14 +48,17 @@ def remove_cancellations(df: pd.DataFrame, prefix: str = "C") -> pd.DataFrame:
     Cancellations are negative copies of earlier orders; keeping them would
     distort frequency and spending.
     """
-    # TODO (Student 2: Baraa Derbaa): Implement remove_cancellations using the documented interface.
-    raise NotImplementedError("Student 2: Baraa Derbaa - implement this section")
+    invoices = df["Invoice"].astype(str).str.strip().str.upper()
+    return df.loc[~invoices.str.startswith(prefix.upper())].reset_index(drop=True)
 
 
 def remove_non_positive(df: pd.DataFrame) -> pd.DataFrame:
     """Remove rows where Quantity or Price is zero, negative or not numeric."""
-    # TODO (Student 2: Baraa Derbaa): Implement remove_non_positive using the documented interface.
-    raise NotImplementedError("Student 2: Baraa Derbaa - implement this section")
+    out = df.copy()
+    out["Quantity"] = pd.to_numeric(out["Quantity"], errors="coerce")
+    out["Price"] = pd.to_numeric(out["Price"], errors="coerce")
+    mask = (out["Quantity"] > 0) & (out["Price"] > 0)
+    return out.loc[mask].reset_index(drop=True)
 
 
 def remove_non_product_codes(
@@ -70,37 +74,39 @@ def remove_non_product_codes(
     Returns:
         Transactions for real products only.
     """
-    # TODO (Student 2: Baraa Derbaa): Prepare normalized stock codes and exact-code mask.
-    raise NotImplementedError("Student 2: Baraa Derbaa - implement this section")
+    stock = df["StockCode"].astype(str).str.strip().str.upper()
+    mask = stock.isin({c.strip().upper() for c in codes})
     # AI-assisted reference code (see original project disclosure).
     # Student 2: Baraa Derbaa - review, test and explain: Regex matching of stock codes
     for pattern in patterns or []:
         mask |= stock.str.contains(pattern, flags=re.IGNORECASE, regex=True, na=False)
-    # TODO (Student 2: Baraa Derbaa): Return filtered rows with reset index.
-    raise NotImplementedError("Student 2: Baraa Derbaa - implement this section")
+    return df.loc[~mask].reset_index(drop=True)
 
 
 def clean_description(df: pd.DataFrame) -> pd.DataFrame:
     """Strip surrounding spaces, collapse inner whitespace and upper-case Description."""
-    # TODO (Student 2: Baraa Derbaa): Handle absent Description, copy frame, fill missing text and convert to strings.
-    raise NotImplementedError("Student 2: Baraa Derbaa - implement this section")
+    if "Description" not in df.columns:
+        return df
+    out = df.copy()
+    text = out["Description"].fillna("UNKNOWN").astype(str)
     # AI-assisted reference code (see original project disclosure).
     # Student 2: Baraa Derbaa - review, test and explain: Regex whitespace normalization
     out["Description"] = text.str.strip().str.replace(r"\s+", " ", regex=True).str.upper()
-    # TODO (Student 2: Baraa Derbaa): Return cleaned frame.
-    raise NotImplementedError("Student 2: Baraa Derbaa - implement this section")
+    return out
 
 
 def parse_invoice_dates(df: pd.DataFrame) -> pd.DataFrame:
     """Convert InvoiceDate to datetime and drop rows whose date cannot be read."""
-    # TODO (Student 2: Baraa Derbaa): Implement parse_invoice_dates using the documented interface.
-    raise NotImplementedError("Student 2: Baraa Derbaa - implement this section")
+    out = df.copy()
+    out["InvoiceDate"] = pd.to_datetime(out["InvoiceDate"], errors="coerce", format="mixed")
+    return out.loc[out["InvoiceDate"].notna()].reset_index(drop=True)
 
 
 def add_total_price(df: pd.DataFrame) -> pd.DataFrame:
     """Add ``TotalPrice = Quantity x Price`` (line revenue). Removes no rows."""
-    # TODO (Student 2: Baraa Derbaa): Implement add_total_price using the documented interface.
-    raise NotImplementedError("Student 2: Baraa Derbaa - implement this section")
+    out = df.copy()
+    out["TotalPrice"] = out["Quantity"] * out["Price"]
+    return out
 
 
 # --------------------------------------------------------------------------- #
@@ -168,8 +174,23 @@ def apply_outlier_caps(rfm: pd.DataFrame, caps: dict[str, float]) -> pd.DataFram
 # --------------------------------------------------------------------------- #
 def _build_steps(config: dict[str, Any]) -> list[tuple[str, Callable[[pd.DataFrame], pd.DataFrame]]]:
     """Return the ordered list of (step name, function) pairs."""
-    # TODO (Student 2: Baraa Derbaa): Implement _build_steps using the documented interface.
-    raise NotImplementedError("Student 2: Baraa Derbaa - implement this section")
+    clean_cfg = config["cleaning"]
+    prefix = config["data"].get("cancellation_prefix", "C")
+    return [
+        ("1. Drop exact duplicates", drop_duplicates),
+        ("2. Drop missing Customer ID", drop_missing_customer_id),
+        ("3. Remove cancellations", lambda d: remove_cancellations(d, prefix)),
+        ("4. Remove Quantity/Price <= 0", remove_non_positive),
+        (
+            "5. Remove non-product stock codes",
+            lambda d: remove_non_product_codes(
+                d, clean_cfg["non_product_codes"], clean_cfg.get("non_product_patterns")
+            ),
+        ),
+        ("6. Clean Description text", clean_description),
+        ("7. Parse InvoiceDate", parse_invoice_dates),
+        ("8. Add TotalPrice", add_total_price),
+    ]
 
 
 def clean_data(df: pd.DataFrame, config: dict[str, Any]) -> tuple[pd.DataFrame, pd.DataFrame]:
@@ -190,5 +211,29 @@ def clean_data(df: pd.DataFrame, config: dict[str, Any]) -> tuple[pd.DataFrame, 
     Raises:
         DataValidationError: If no rows remain after cleaning.
     """
-    # TODO (Student 2: Baraa Derbaa): Implement clean_data using the documented interface.
-    raise NotImplementedError("Student 2: Baraa Derbaa - implement this section")
+    log_rows: list[dict[str, Any]] = []
+    current = df
+    for name, step in _build_steps(config):
+        before = len(current)
+        current = step(current)
+        after = len(current)
+        log_rows.append({"step": name, "rows_before": before, "rows_after": after,
+                         "rows_removed": before - after})
+        logger.info("%-36s removed %8d rows (%d left)", name, before - after, after)
+
+    strategy = config["cleaning"].get("outliers", {}).get("strategy", "none")
+    log_rows.append({"step": f"9. Outliers ({strategy}, customer level)",
+                     "rows_before": len(current), "rows_after": len(current),
+                     "rows_removed": 0})
+
+    if current.empty:
+        raise DataValidationError(
+            "No valid transactions remain after cleaning (check Customer IDs, "
+            "quantities, prices and dates)."
+        )
+
+    cleaning_log = pd.DataFrame(log_rows)
+    total = len(df)
+    cleaning_log["pct_removed"] = (cleaning_log["rows_removed"] / max(total, 1) * 100).round(2)
+    logger.info("Cleaning done: %d -> %d rows", total, len(current))
+    return current, cleaning_log
