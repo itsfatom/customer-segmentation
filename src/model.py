@@ -43,8 +43,7 @@ logger = get_logger(__name__)
 # Business segment names and the marketing actions recommended for each.
 # TODO (Student 5: Noura Alsultan): Write marketing recommendations for each segment.
 
-def segment_recommendations(segment_name: str) -> list[str]:
-    """Return the marketing actions for a segment name (suffixes like " (2)" are ignored)."""
+
 SEGMENT_RECOMMENDATIONS: dict[str, list[str]] = {
     "Champions": [
         "Reward them with a VIP / loyalty programme and early access to new products.",
