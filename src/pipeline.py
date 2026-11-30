@@ -164,7 +164,7 @@ def export_results(result: PipelineResult, config: dict[str, Any]) -> list[Path]
     written.append(model.save_model(bundle, out_dir / "kmeans_model.joblib"))
 
     # TODO (Student 5: Noura Alsultan): Write Markdown summary, log output count and return file paths.
- summary_path = out_dir / "summary.md"
+    summary_path = out_dir / "summary.md"
     summary_path.write_text(result.summary_md, encoding="utf-8")
     written.append(summary_path)
     logger.info("Exported %d files to %s", len(written), out_dir)
