@@ -42,13 +42,35 @@ logger = get_logger(__name__)
 
 # Business segment names and the marketing actions recommended for each.
 # TODO (Student 5: Noura Alsultan): Write marketing recommendations for each segment.
-SEGMENT_RECOMMENDATIONS: dict[str, list[str]] = {}
 
+
+SEGMENT_RECOMMENDATIONS: dict[str, list[str]] = {
+    "Champions": [
+        "Reward them with a VIP / loyalty programme and early access to new products.",
+        "Ask for reviews and referrals - they are the best brand ambassadors.",
+    ],
+    "Loyal Customers": [
+        "Up-sell higher-value products and bundles based on past purchases.",
+        "Offer loyalty points to move them towards Champion status.",
+    ],
+    "New / Promising": [
+        "Send an onboarding series with a second-order discount to build the habit.",
+        "Recommend best-selling products related to their first purchase.",
+    ],
+    "At Risk": [
+        "Launch a personalised win-back campaign with a time-limited discount.",
+        "Contact them to ask for feedback on why they stopped ordering.",
+    ],
+    "Hibernating / Lost": [
+        "Include them only in low-cost re-activation emails (seasonal offers).",
+        "Do not spend large budgets; focus resources on more active segments.",
+    ],
+}
 
 def segment_recommendations(segment_name: str) -> list[str]:
     """Return the marketing actions for a segment name (suffixes like " (2)" are ignored)."""
-    # TODO (Student 5: Noura Alsultan): Implement segment_recommendations using the documented interface.
-    raise NotImplementedError("Student 5: Noura Alsultan - implement this section")
+    base = segment_name.split(" (")[0]
+    return SEGMENT_RECOMMENDATIONS.get(base, ["Review this segment manually."])
 
 
 # --------------------------------------------------------------------------- #
@@ -109,20 +131,41 @@ def best_k_by_silhouette(metrics: pd.DataFrame) -> int:
 def plot_k_evaluation(metrics: pd.DataFrame, chosen_k: int | None = None) -> Figure:
     """Plot the elbow (inertia), silhouette, Davies-Bouldin and Calinski-Harabasz curves."""
     # TODO (Student 5: Noura Alsultan): Implement plot_k_evaluation using the documented interface.
-    raise NotImplementedError("Student 5: Noura Alsultan - implement this section")
-
+    specs = [
+        ("inertia", "Elbow method (inertia, lower = tighter)"),
+        ("silhouette", "Silhouette score (higher = better)"),
+        ("davies_bouldin", "Davies-Bouldin index (lower = better)"),
+        ("calinski_harabasz", "Calinski-Harabasz score (higher = better)"),
+    ]
+    fig, axes = plt.subplots(2, 2, figsize=(12, 8))
+    for ax, (col, title) in zip(axes.ravel(), specs):
+        ax.plot(metrics["k"], metrics[col], marker="o", color="#2a6f97")
+        if chosen_k is not None and chosen_k in set(metrics["k"]):
+            ax.axvline(chosen_k, color="#e07a5f", linestyle="--", label=f"chosen k = {chosen_k}")
+            ax.legend()
+        ax.set(title=title, xlabel="k (number of clusters)", ylabel=col)
+        ax.set_xticks(metrics["k"])
+    fig.tight_layout()
+    return fig
 
 def plot_elbow(metrics: pd.DataFrame) -> Figure:
     """Elbow curve only (inertia vs. k)."""
     # TODO (Student 5: Noura Alsultan): Implement plot_elbow using the documented interface.
-    raise NotImplementedError("Student 5: Noura Alsultan - implement this section")
+    fig, ax = plt.subplots(figsize=(6, 4))
+    ax.plot(metrics["k"], metrics["inertia"], marker="o")
+    ax.set(title="Elbow method", xlabel="k", ylabel="Inertia")
+    fig.tight_layout()
+    return fig
 
 
 def plot_silhouette(metrics: pd.DataFrame) -> Figure:
     """Silhouette curve only (silhouette vs. k)."""
     # TODO (Student 5: Noura Alsultan): Implement plot_silhouette using the documented interface.
-    raise NotImplementedError("Student 5: Noura Alsultan - implement this section")
-
+    fig, ax = plt.subplots(figsize=(6, 4))
+    ax.plot(metrics["k"], metrics["silhouette"], marker="o", color="#e07a5f")
+    ax.set(title="Silhouette score by k", xlabel="k", ylabel="Silhouette")
+    fig.tight_layout()
+    return fig
 
 # --------------------------------------------------------------------------- #
 # Training
@@ -199,7 +242,17 @@ def cluster_profiles(rfm_with_labels: pd.DataFrame) -> pd.DataFrame:
         One row per cluster, sorted by cluster id.
     """
     # TODO (Student 5: Noura Alsultan): Compute group sizes, percentages, mean/median RFM and revenue shares.
-    raise NotImplementedError("Student 5: Noura Alsultan - implement this section")
+    df = rfm_with_labels
+    grouped = df.groupby("Cluster")
+    profiles = pd.DataFrame({
+        "n_customers": grouped.size(),
+        "pct_customers": (grouped.size() / len(df) * 100).round(2),
+    })
+    for col in RFM_COLUMNS:
+        profiles[f"{col}_mean"] = grouped[col].mean().round(2)
+        profiles[f"{col}_median"] = grouped[col].median().round(2)
+    total_revenue = df["Monetary"].sum()
+    profiles["pct_revenue"] = (grouped["Monetary"].sum() / total_revenue * 100).round(2)
 
     # AI-assisted reference code (see original project disclosure).
     # Student 5: Noura Alsultan - review, test and explain: Log-RFM z-score calculation
@@ -210,6 +263,7 @@ def cluster_profiles(rfm_with_labels: pd.DataFrame) -> pd.DataFrame:
     return profiles.sort_index()
 
 
+    # TODO (Student 5: Noura Alsultan): Implement _base_segment_name using the documented interface.
 def _base_segment_name(z_r: float, z_f: float, z_m: float,
                        champion_value_z: float, at_risk_value_z: float) -> str:
     """Rule that maps a cluster's relative R/F/M position to a business name.
@@ -217,8 +271,17 @@ def _base_segment_name(z_r: float, z_f: float, z_m: float,
     * recent = below-average Recency (z_r < 0, i.e. bought more recently)
     * value  = average of the Frequency and Monetary z-scores
     """
-    # TODO (Student 5: Noura Alsultan): Implement _base_segment_name using the documented interface.
-    raise NotImplementedError("Student 5: Noura Alsultan - implement this section")
+    recent = z_r < 0
+    value = (z_f + z_m) / 2
+    if recent and value >= champion_value_z:
+        return "Champions"
+    if recent and value > 0:
+        return "Loyal Customers"
+    if recent:
+        return "New / Promising"
+    if value > at_risk_value_z:
+        return "At Risk"
+    return "Hibernating / Lost"
 
 
 # AI-assisted reference code (see original project disclosure).
@@ -294,13 +357,32 @@ def plot_clusters_pca(X: np.ndarray, labels: np.ndarray,
 def plot_snake(profiles: pd.DataFrame, names: dict[int, str] | None = None) -> Figure:
     """Snake plot: relative (z-scored) R, F, M of each cluster."""
     # TODO (Student 5: Noura Alsultan): Implement plot_snake using the documented interface.
-    raise NotImplementedError("Student 5: Noura Alsultan - implement this section")
+    z_cols = [f"z_{c}" for c in RFM_COLUMNS]
+    fig, ax = plt.subplots(figsize=(8, 5))
+    for cluster, row in profiles[z_cols].iterrows():
+        label = names.get(int(cluster), str(cluster)) if names else f"Cluster {cluster}"
+        ax.plot(RFM_COLUMNS, row.values, marker="o", label=label)
+    ax.axhline(0, color="grey", linewidth=0.8)
+    ax.set(title="Snake plot of segments (z-score of log RFM; Recency: lower = more recent)",
+           ylabel="Standard deviations from average")
+    ax.legend(fontsize=8)
+    fig.tight_layout()
+    return fig
 
 
 def plot_segment_bars(profiles: pd.DataFrame, names: dict[int, str]) -> Figure:
     """Bar chart comparing each segment's share of customers vs. share of revenue."""
     # TODO (Student 5: Noura Alsultan): Implement plot_segment_bars using the documented interface.
-    raise NotImplementedError("Student 5: Noura Alsultan - implement this section")
+    labels = [names[int(c)] for c in profiles.index]
+    x = np.arange(len(labels))
+    fig, ax = plt.subplots(figsize=(9, 4.5))
+    ax.bar(x - 0.2, profiles["pct_customers"], width=0.4, label="% of customers", color="#2a6f97")
+    ax.bar(x + 0.2, profiles["pct_revenue"], width=0.4, label="% of revenue", color="#e07a5f")
+    ax.set_xticks(x, labels, rotation=20, ha="right")
+    ax.set(title="Segment size vs. revenue contribution", ylabel="%")
+    ax.legend()
+    fig.tight_layout()
+    return fig
 
 
 # --------------------------------------------------------------------------- #
@@ -372,7 +454,22 @@ def validate_rfm_input(recency: float, frequency: float, monetary: float) -> Non
         ValueError: If a value is missing, not numeric, or out of range.
     """
     # TODO (Student 5: Noura Alsultan): Implement validate_rfm_input using the documented interface.
-    raise NotImplementedError("Student 5: Noura Alsultan - implement this section")
+    values = {"Recency": recency, "Frequency": frequency, "Monetary": monetary}
+    for name, value in values.items():
+        if value is None or isinstance(value, bool):
+            raise ValueError(f"{name} is required and must be a number.")
+        try:
+            number = float(value)
+        except (TypeError, ValueError) as exc:
+            raise ValueError(f"{name} must be a number, got {value!r}.") from exc
+        if not np.isfinite(number):
+            raise ValueError(f"{name} must be a finite number.")
+    if float(recency) < 0:
+        raise ValueError("Recency (days since last purchase) cannot be negative.")
+    if float(frequency) < 1:
+        raise ValueError("Frequency must be at least 1 order.")
+    if float(monetary) <= 0:
+        raise ValueError("Monetary (total spend) must be greater than 0.")
 
 
 # AI-assisted reference code (see original project disclosure).

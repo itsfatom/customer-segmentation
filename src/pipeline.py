@@ -116,8 +116,47 @@ def _k_range(config: dict[str, Any], n_customers: int) -> list[int]:
 def build_summary(result: PipelineResult) -> str:
     """Create the auto-generated Markdown summary of a run."""
     # TODO (Student 5: Noura Alsultan): Implement build_summary using the documented interface.
-    raise NotImplementedError("Student 5: Noura Alsultan - implement this section")
-
+    rep, kpi, cm = result.validation_report, result.kpis, result.chosen_metrics
+    lines = [
+        "# Customer Segmentation - Run Summary",
+        "",
+        "## Data",
+        f"- Raw rows: {rep['n_rows']:,} | after cleaning: {kpi['n_transactions']:,} "
+        f"({kpi['n_transactions'] / rep['n_rows']:.1%} kept)",
+        f"- Customers: {kpi['n_customers']:,} | invoices: {kpi['n_invoices']:,} | "
+        f"products: {kpi['n_products']:,} | countries: {kpi['n_countries']}",
+        f"- Period: {kpi['date_min']} to {kpi['date_max']} | revenue: £{kpi['total_revenue']:,.2f}",
+        "",
+        "## Model",
+        f"- K-Means with k = {result.k} (best silhouette over the k range: k = {result.suggested_k})",
+        f"- Silhouette = {cm['silhouette']:.3f}, Davies-Bouldin = {cm['davies_bouldin']:.3f}, "
+        f"Calinski-Harabasz = {cm['calinski_harabasz']:.1f}",
+        f"- Stability across seeds (mean ARI) = {result.stability_ari:.3f}",
+        f"- Baseline (RFM quintile rules) silhouette = "
+        f"{result.baseline_metrics['baseline_silhouette']:.3f} vs. K-Means "
+        f"{result.baseline_metrics['kmeans_silhouette']:.3f}",
+        "",
+        "## Segments",
+        "| Segment | Customers | % customers | % revenue | Median Recency (days) "
+        "| Median Frequency | Median Monetary (£) |",
+        "|---|---|---|---|---|---|---|",
+    ]
+    for cluster, row in result.profiles.iterrows():
+        lines.append(
+            f"| {result.segment_names[int(cluster)]} | {int(row['n_customers']):,} "
+            f"| {row['pct_customers']:.1f}% | {row['pct_revenue']:.1f}% "
+            f"| {row['Recency_median']:.0f} | {row['Frequency_median']:.0f} "
+            f"| {row['Monetary_median']:,.0f} |"
+        )
+    lines += ["", "## Key insight and action per segment"]
+    for cluster, row in result.profiles.iterrows():
+        name = result.segment_names[int(cluster)]
+        action = model.segment_recommendations(name)[0]
+        lines.append(
+            f"- **{name}**: {row['pct_customers']:.1f}% of customers generate "
+            f"{row['pct_revenue']:.1f}% of revenue. Action: {action}"
+        )
+    return "\n".join(lines) + "\n"
 
 def export_results(result: PipelineResult, config: dict[str, Any]) -> list[Path]:
     """Write CSVs, the model bundle and the summary to the output directory.
@@ -126,8 +165,23 @@ def export_results(result: PipelineResult, config: dict[str, Any]) -> list[Path]
         OSError: If files cannot be written.
     """
     # TODO (Student 5: Noura Alsultan): Create output directory and export required CSV files; initialize written list.
-    raise NotImplementedError("Student 5: Noura Alsultan - implement this section")
-
+    out_dir = resolve_path(config["paths"]["output_dir"])
+    out_dir.mkdir(parents=True, exist_ok=True)
+    files = {
+        "cleaned_transactions.csv": result.clean_df,
+        "customer_segments.csv": result.rfm.reset_index(),
+        "cluster_profiles.csv": result.profiles.assign(
+            Segment=[result.segment_names[int(c)] for c in result.profiles.index]
+        ).reset_index(),
+        "k_evaluation.csv": result.k_metrics,
+        "cleaning_log.csv": result.cleaning_log,
+        "baseline_crosstab.csv": result.baseline_crosstab,
+    }
+    written: list[Path] = []
+    for name, frame in files.items():
+        path = out_dir / name
+        frame.to_csv(path, index=(name == "baseline_crosstab.csv"))
+        written.append(path)
     # AI-assisted reference code (see original project disclosure).
     # Student 5: Noura Alsultan - review, test and explain: Serialize trained model bundle
     bundle = {"model": result.kmeans, "scaler": result.scaler,
@@ -136,7 +190,12 @@ def export_results(result: PipelineResult, config: dict[str, Any]) -> list[Path]
     written.append(model.save_model(bundle, out_dir / "kmeans_model.joblib"))
 
     # TODO (Student 5: Noura Alsultan): Write Markdown summary, log output count and return file paths.
-    raise NotImplementedError("Student 5: Noura Alsultan - implement this section")
+    summary_path = out_dir / "summary.md"
+    summary_path.write_text(result.summary_md, encoding="utf-8")
+    written.append(summary_path)
+    logger.info("Exported %d files to %s", len(written), out_dir)
+    return written
+
 
 
 # --------------------------------------------------------------------------- #
