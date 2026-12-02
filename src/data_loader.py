@@ -1,5 +1,4 @@
 # Assigned owner: Student 1 - Fatima Alhajri.
-# Starter revision: TODO blocks are incomplete; retained code is reference scaffolding or AI-assisted as marked.
 
 """Load + Validate steps of the workflow.
 
@@ -47,8 +46,6 @@ def _read_excel_all_sheets(
 ) -> pd.DataFrame:
     """Read the requested sheets and stack them into one frame."""
 
-    # Student 1: Fatima Alhajri
-    # Responsibility: Reading and combining Excel sheets.
 
     dtype = {col: str for col in _TEXT_COLUMNS}
     sheets = pd.read_excel(source, sheet_name=None, dtype=dtype, engine="openpyxl")
@@ -71,9 +68,6 @@ def _read_excel_all_sheets(
 def _read_csv(source: str | Path | BinaryIO) -> pd.DataFrame:
     """Read a CSV file keeping identifier columns as text."""
 
-    # Student 1: Fatima Alhajri
-    # Responsibility: Reading CSV files.
-
     dtype = {col: str for col in _TEXT_COLUMNS}
     return pd.read_csv(source, dtype=dtype, encoding_errors="replace")
 
@@ -85,8 +79,6 @@ def load_raw_data(
 ) -> pd.DataFrame:
     """Load transactions from an Excel or CSV file."""
 
-    # Student 1: Fatima Alhajri
-    # Responsibility: Loading and validating data files.
 
     file_path = resolve_path(path)
 
@@ -128,7 +120,6 @@ def load_raw_data(
 
 
 # AI-assisted code
-# Student 1: Fatima Alhajri - review, test and explain: load_uploaded_file
 def load_uploaded_file(
     buffer: BinaryIO | bytes, file_name: str, sheet_names: list[str] | None = None
 ) -> pd.DataFrame:
@@ -173,10 +164,7 @@ def load_uploaded_file(
 def standardize_columns(df: pd.DataFrame, mapping: dict[str, list[str]]) -> pd.DataFrame:
     """Rename v1/v2 source columns to the internal schema."""
 
-    # Student 1: Fatima Alhajri
-    # Responsibility: Standardizing dataset column names.
-
-    # Compare names case-insensitively and ignore surrounding spaces.
+    
     normalized = {str(col).strip().lower(): col for col in df.columns}
     renames: dict[str, str] = {}
 
@@ -202,8 +190,6 @@ def validate_data(
 ) -> dict[str, Any]:
     """Check that the data is usable and build a validation report."""
 
-    # Student 1: Fatima Alhajri
-    # Responsibility: Data validation and validation reporting.
 
     if df is None or df.empty:
         raise DataValidationError("The dataset is empty - no rows to analyse.")
@@ -264,8 +250,6 @@ def load_and_validate(
 ) -> tuple[pd.DataFrame, dict[str, Any]]:
     """Load data, standardize columns and validate."""
 
-    # Student 1: Fatima Alhajri
-    # Responsibility: Integrating data loading and validation.
 
     paths, data_cfg = config["paths"], config["data"]
 
@@ -299,8 +283,6 @@ def create_sample(
 ) -> pd.DataFrame:
     """Build a representative sample of customer transactions."""
 
-    # Student 1: Fatima Alhajri
-    # Responsibility: Creating a representative customer data sample.
 
     if n_customers <= 0:
         raise DataValidationError("n_customers must be a positive integer.")
@@ -331,8 +313,6 @@ def create_sample(
 def main() -> None:
     """Command-line entry point to build the sample from the raw dataset."""
 
-    # Student 1: Fatima Alhajri
-    # Responsibility: Running data loading and sample creation.
 
     parser = argparse.ArgumentParser(description="Load the raw data and build the demo sample.")
     parser.add_argument("--make-sample", action="store_true", help="write the sample CSV")

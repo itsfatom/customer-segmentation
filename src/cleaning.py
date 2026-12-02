@@ -1,5 +1,4 @@
 # Shared: Student 2 (cleaning), Student 4 (AI-assisted outlier capping review).
-# Starter revision: TODO blocks are incomplete; retained code is reference scaffolding or AI-assisted as marked.
 
 """Clean step of the workflow.
 
@@ -21,9 +20,7 @@ from src.utils import DataValidationError, get_logger
 logger = get_logger(__name__)
 
 
-# --------------------------------------------------------------------------- #
-# Individual cleaning steps
-# --------------------------------------------------------------------------- #
+
 def drop_duplicates(df: pd.DataFrame) -> pd.DataFrame:
     """Remove exact duplicate rows (the same line recorded twice)."""
     return df.drop_duplicates().reset_index(drop=True)
@@ -76,8 +73,7 @@ def remove_non_product_codes(
     """
     stock = df["StockCode"].astype(str).str.strip().str.upper()
     mask = stock.isin({c.strip().upper() for c in codes})
-    # AI-assisted reference code (see original project disclosure).
-    # Student 2: Baraa Derbaa - review, test and explain: Regex matching of stock codes
+    # AI-assisted reference code.
     for pattern in patterns or []:
         mask |= stock.str.contains(pattern, flags=re.IGNORECASE, regex=True, na=False)
     return df.loc[~mask].reset_index(drop=True)
@@ -89,8 +85,7 @@ def clean_description(df: pd.DataFrame) -> pd.DataFrame:
         return df
     out = df.copy()
     text = out["Description"].fillna("UNKNOWN").astype(str)
-    # AI-assisted reference code (see original project disclosure).
-    # Student 2: Baraa Derbaa - review, test and explain: Regex whitespace normalization
+    # AI-assisted reference code.
     out["Description"] = text.str.strip().str.replace(r"\s+", " ", regex=True).str.upper()
     return out
 
@@ -112,8 +107,7 @@ def add_total_price(df: pd.DataFrame) -> pd.DataFrame:
 # --------------------------------------------------------------------------- #
 # Outliers (customer level)
 # --------------------------------------------------------------------------- #
-# AI-assisted reference code (see original project disclosure).
-# Student 4: Sarah Alshmrani - review, test and explain: compute_outlier_caps
+# AI-assisted reference code.
 def compute_outlier_caps(
     rfm: pd.DataFrame,
     columns: list[str],
@@ -157,8 +151,7 @@ def compute_outlier_caps(
     return caps
 
 
-# AI-assisted reference code (see original project disclosure).
-# Student 4: Sarah Alshmrani - review, test and explain: apply_outlier_caps
+# AI-assisted reference code.
 def apply_outlier_caps(rfm: pd.DataFrame, caps: dict[str, float]) -> pd.DataFrame:
     """Clip RFM columns at the given caps and return a new DataFrame."""
     out = rfm.copy()

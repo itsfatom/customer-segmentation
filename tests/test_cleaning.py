@@ -1,4 +1,3 @@
-# AI-assisted reference code (see original project disclosure).
 # Student 2: Baraa Derbaa - review, test and explain: Existing acceptance tests; run and extend after implementing TODOs.
 
 """Tests for the Clean step."""

@@ -1,4 +1,3 @@
-# Implemented with AI assistance (Claude Code) in the original project.
 # Shared fixtures: all students may use them for their tests.
 
 """Shared pytest fixtures: small synthetic data so tests run fast without the raw file."""

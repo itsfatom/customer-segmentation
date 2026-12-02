@@ -1,5 +1,4 @@
 # Shared: Student 1 (integration), Student 4 (preprocessing), Student 5 (summary/export).
-# Starter revision: TODO blocks are incomplete; retained code is reference scaffolding or AI-assisted as marked.
 
 """End-to-end orchestrator: Load -> Validate -> Clean -> Explore -> Visualize
 -> Transform -> Model -> Export -> Summary.
@@ -33,8 +32,7 @@ from src.utils import get_logger, load_config, resolve_path
 logger = get_logger(__name__)
 
 
-# AI-assisted reference code (see original project disclosure).
-# Student 1: Fatima Alhajri - review, test and explain: PipelineResult
+# AI-assisted reference code
 @dataclass
 class PipelineResult:
     """Everything produced by one pipeline run (used by the app and the CLI)."""
@@ -71,9 +69,6 @@ def _load_validate(
 ) -> tuple[pd.DataFrame, dict[str, Any]]:
     """Load from a path (or use a given DataFrame), standardize and validate."""
 
-    # Student 1: Fatima Alhajri
-    # Responsibility: Integrating data loading and validation into the pipeline.
-
     data_cfg = config["data"]
 
     if df is None:
@@ -92,7 +87,6 @@ def _load_validate(
 def _transform(config: dict[str, Any], rfm: pd.DataFrame, k: int
                ) -> tuple[np.ndarray, StandardScaler, dict[str, float]]:
     """Check size, cap outliers (customer level), log-transform and scale."""
-    # TODO (Student 4: Sarah Alshmrani): Implement _transform using the documented interface.
     features.check_enough_customers(rfm, config["model"].get("min_customers", 20), k)
     out_cfg = config["cleaning"].get("outliers", {})
     caps = cleaning.compute_outlier_caps(
@@ -106,8 +100,6 @@ def _transform(config: dict[str, Any], rfm: pd.DataFrame, k: int
 def _k_range(config: dict[str, Any], n_customers: int) -> list[int]:
     """Candidate k values from the config, limited by the number of customers."""
 
-    # Student 1: Fatima Alhajri
-    # Responsibility: Defining the range of candidate cluster numbers.
 
     m = config["model"]
     return [k for k in range(m["k_min"], m["k_max"] + 1) if k < n_customers]
@@ -115,7 +107,6 @@ def _k_range(config: dict[str, Any], n_customers: int) -> list[int]:
 
 def build_summary(result: PipelineResult) -> str:
     """Create the auto-generated Markdown summary of a run."""
-    # TODO (Student 5: Noura Alsultan): Implement build_summary using the documented interface.
     rep, kpi, cm = result.validation_report, result.kpis, result.chosen_metrics
     lines = [
         "# Customer Segmentation - Run Summary",
@@ -164,7 +155,6 @@ def export_results(result: PipelineResult, config: dict[str, Any]) -> list[Path]
     Raises:
         OSError: If files cannot be written.
     """
-    # TODO (Student 5: Noura Alsultan): Create output directory and export required CSV files; initialize written list.
     out_dir = resolve_path(config["paths"]["output_dir"])
     out_dir.mkdir(parents=True, exist_ok=True)
     files = {
@@ -182,14 +172,12 @@ def export_results(result: PipelineResult, config: dict[str, Any]) -> list[Path]
         path = out_dir / name
         frame.to_csv(path, index=(name == "baseline_crosstab.csv"))
         written.append(path)
-    # AI-assisted reference code (see original project disclosure).
-    # Student 5: Noura Alsultan - review, test and explain: Serialize trained model bundle
+    # AI-assisted reference code
     bundle = {"model": result.kmeans, "scaler": result.scaler,
               "segment_names": result.segment_names, "caps": result.outlier_caps,
               "k": result.k, "features": features.RFM_COLUMNS}
     written.append(model.save_model(bundle, out_dir / "kmeans_model.joblib"))
 
-    # TODO (Student 5: Noura Alsultan): Write Markdown summary, log output count and return file paths.
     summary_path = out_dir / "summary.md"
     summary_path.write_text(result.summary_md, encoding="utf-8")
     written.append(summary_path)
@@ -201,8 +189,7 @@ def export_results(result: PipelineResult, config: dict[str, Any]) -> list[Path]
 # --------------------------------------------------------------------------- #
 # Orchestration
 # --------------------------------------------------------------------------- #
-# AI-assisted reference code (see original project disclosure).
-# Student 1: Fatima Alhajri - review, test and explain: run_pipeline
+# AI-assisted reference code 
 def run_pipeline(
     config: dict[str, Any],
     data_path: str | Path | None = None,
@@ -287,16 +274,14 @@ def run_pipeline(
     return result
 
 
-# AI-assisted reference code (see original project disclosure).
-# Student 1: Fatima Alhajri - review, test and explain: close_figures
+# AI-assisted reference code
 def close_figures(result: PipelineResult) -> None:
     """Free memory used by the figures of a result (useful in loops and tests)."""
     for fig in result.figures.values():
         plt.close(fig)
 
 
-# AI-assisted reference code (see original project disclosure).
-# Student 1: Fatima Alhajri - review, test and explain: main
+# AI-assisted reference code
 def main() -> None:
     """Command-line interface."""
     parser = argparse.ArgumentParser(description="Run the customer segmentation pipeline.")

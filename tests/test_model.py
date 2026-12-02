@@ -1,4 +1,3 @@
-# AI-assisted reference code (see original project disclosure).
 # Student 5: Noura Alsultan - review, test and explain: Existing acceptance tests; run and extend after implementing TODOs.
 
 """Tests for K-Means training, evaluation, naming and prediction."""

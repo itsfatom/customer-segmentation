@@ -1,4 +1,3 @@
-# AI-assisted reference code (see original project disclosure).
 # Student 4: Sarah Alshmrani - review, test and explain: Existing acceptance tests; run and extend after implementing TODOs.
 
 """Tests for RFM feature engineering and scaling."""

@@ -1,5 +1,4 @@
 # Assigned owner: Student 1 - Fatima Alhajri.
-# Starter revision: TODO blocks are incomplete; retained code is reference scaffolding or AI-assisted as marked.
 
 """Shared utilities: configuration loading, logging and custom exceptions."""
 
@@ -24,26 +23,22 @@ _LOG_FORMAT = "%(asctime)s | %(levelname)-8s | %(name)s | %(message)s"
 # --------------------------------------------------------------------------- #
 # Custom exceptions
 # --------------------------------------------------------------------------- #
-# AI-assisted reference code (see original project disclosure).
-# Student 1: Fatima Alhajri - review, test and explain: SegmentationError
+# AI-assisted reference code
 class SegmentationError(Exception):
     """Base class for all project-specific errors."""
 
 
-# AI-assisted reference code (see original project disclosure).
-# Student 1: Fatima Alhajri - review, test and explain: ConfigError
+# AI-assisted reference code 
 class ConfigError(SegmentationError):
     """Raised when the configuration file is missing or invalid."""
 
 
-# AI-assisted reference code (see original project disclosure).
-# Student 1: Fatima Alhajri - review, test and explain: DataValidationError
+# AI-assisted reference code
 class DataValidationError(SegmentationError):
     """Raised when input data is unusable (missing columns, empty, bad dates...)."""
 
 
-# AI-assisted reference code (see original project disclosure).
-# Student 1: Fatima Alhajri - review, test and explain: InsufficientDataError
+# AI-assisted reference code
 class InsufficientDataError(SegmentationError):
     """Raised when there are too few customers to run clustering."""
 
@@ -54,8 +49,7 @@ class InsufficientDataError(SegmentationError):
 _REQUIRED_CONFIG_SECTIONS = ("paths", "data", "cleaning", "model")
 
 
-# AI-assisted reference code (see original project disclosure).
-# Student 1: Fatima Alhajri - review, test and explain: load_config
+# AI-assisted reference code
 def load_config(path: str | Path | None = None) -> dict[str, Any]:
     """Load and minimally validate the YAML configuration file.
 
@@ -89,7 +83,6 @@ def load_config(path: str | Path | None = None) -> dict[str, Any]:
 
 
 # Shared bootstrap retained from the original project.
-# Student 1: Fatima Alhajri - course-level path resolution retained for import-time logging; review and test.
 def resolve_path(relative: str | Path) -> Path:
     """Turn a path from the config into an absolute path under the project root.
 
@@ -106,8 +99,7 @@ def resolve_path(relative: str | Path) -> Path:
 # --------------------------------------------------------------------------- #
 # Logging
 # --------------------------------------------------------------------------- #
-# AI-assisted reference code (see original project disclosure).
-# Student 1: Fatima Alhajri - review, test and explain: setup_logging
+# AI-assisted reference code
 def setup_logging(log_file: str | Path | None = None, level: str = "INFO") -> None:
     """Configure console + file logging for the whole project (idempotent).
 
@@ -147,7 +139,6 @@ def setup_logging(log_file: str | Path | None = None, level: str = "INFO") -> No
 
 
 # Shared bootstrap retained from the original project.
-# Student 1: Fatima Alhajri - basic logger bootstrap retained for imports; review and test.
 def get_logger(name: str) -> logging.Logger:
     """Return a project logger that writes to the console and ``logs/app.log``.
 

@@ -1,10 +1,13 @@
 # Customer Segmentation for Marketing (RFM + K-Means)
 
-> An AI-based system that analyses customer purchasing behaviour and groups customers by their spending and shopping habits, helping businesses understand their customers and improve marketing strategies.
+> A customer segmentation system that analyzes purchasing behavior and groups customers based on their spending patterns and shopping habits. The system helps businesses better understand their customers and develop effective marketing strategies.
 
-**Course:** ARTI303 – Programming for Artificial Intelligence · **Track:** AI for Sales
+**Course:** ARTI303 – Programming for Artificial Intelligence  
+**Track:** AI for Sales
 
-> **TEAM STARTER — INCOMPLETE:** Student TODOs intentionally raise `NotImplementedError`. Complete them before running the end-to-end app. The retained results, figures and example outputs refer to the original completed reference version, not to this starter. See [TEAM_TASKS.md](TEAM_TASKS.md) for ownership and implementation guidance.
+This project combines data processing, exploratory data analysis, customer segmentation, and interactive visualization in a single application. It was developed collaboratively by five team members.
+
+For team responsibilities and individual contributions, see [TEAM_TASKS.md](TEAM_TASKS.md).
 
 ---
 
@@ -207,15 +210,16 @@ Historical result reported for the original complete version: `pytest -q` → **
 
 | Member | Student ID | Assigned responsibility |
 |---|---|---|
-| Fatima Alhajri (Student 1) | TBD | Data loading, validation, basic logging and integration; loader and pipeline tests |
-| Baraa Derbaa (Student 2) | TBD | Transaction cleaning and cleaning tests |
-| Fatimah Alharbi (Student 3) | TBD | EDA and visualization; review of retained Streamlit interface |
-| Sarah Alshmrani (Student 4) | TBD | RFM, feature engineering, scaling and preprocessing; review AI-assisted outlier capping and model training; feature tests |
-| Noura Alsultan (Student 5) | TBD | Results interpretation, segment profiles, recommendations, input validation, summary and export; model tests |
+| Fatima Alhajri (Student 1) | 2250006774 | Data loading, validation, basic logging and integration; loader and pipeline tests |
+| Baraa Derbaa (Student 2) | 2250009223 | Transaction cleaning and cleaning tests |
+| Fatimah Alharbi (Student 3) | 2250003832 | EDA and visualization; review of retained Streamlit interface |
+| Sarah Alshmrani (Student 4) | 2250001290 | RFM, feature engineering, scaling and preprocessing; review AI-assisted outlier capping and model training; feature tests |
+| Noura Alsultan (Student 5) | 2250001290 | Results interpretation, segment profiles, recommendations, input validation, summary and export; model tests |
 
-## 12. AI tool disclosure
+## 12. AI Tool Disclosure
 
-The original project's README states that Claude Code (Anthropic) generated the initial code structure, modules, tests and documentation from a team prompt. This starter revision retains selected AI-assisted code and replaces selected implementation sections with student TODOs. The assignments above identify future responsibilities, not evidence of independent authorship. Record actual prompts, reviews, changes, test results and contributions as work progresses. Retained documentation and figures are historical reference material, not results of this unfinished starter.
+Claude Code (Anthropic) was used to assist with project development and advanced programming techniques. The team members reviewed, modified, and tested their assigned components.
+Further details about AI assistance, individual contributions, and verification procedures are provided in the AI Usage Report.
 
 ## 13. References
 

@@ -1,5 +1,4 @@
 # Assigned owner: Student 4 - Sarah Alshmrani.
-# Starter revision: TODO blocks are incomplete; retained code is reference scaffolding or AI-assisted as marked.
 
 """Transform step: RFM feature engineering and scaling.
 
@@ -38,7 +37,6 @@ def compute_rfm(df: pd.DataFrame, snapshot_date: pd.Timestamp | None = None) -> 
     Raises:
         InsufficientDataError: If ``df`` is empty.
     """
-    # TODO (Student 4: Sarah Alshmrani): Implement compute_rfm using the documented interface.
     if df.empty:
         raise InsufficientDataError("No transactions available to compute RFM.")
 
@@ -69,7 +67,6 @@ def check_enough_customers(rfm: pd.DataFrame, min_customers: int, k: int | None 
     Raises:
         InsufficientDataError: If there are too few customers.
     """
-    # TODO (Student 4: Sarah Alshmrani): Implement check_enough_customers using the documented interface.
     n = len(rfm)
     needed = max(min_customers, (k or 0) + 1)
     if n < needed:
@@ -79,8 +76,7 @@ def check_enough_customers(rfm: pd.DataFrame, min_customers: int, k: int | None 
         )
 
 
-# AI-assisted reference code (see original project disclosure).
-# Student 4: Sarah Alshmrani - review, test and explain: log_transform
+# AI-assisted reference code 
 def log_transform(rfm: pd.DataFrame) -> pd.DataFrame:
     """Apply ``log1p`` to RFM columns.
 
@@ -104,10 +100,8 @@ def transform_rfm(rfm: pd.DataFrame) -> tuple[np.ndarray, StandardScaler]:
         Tuple ``(X_scaled, scaler)``; the fitted scaler is needed later to
         place new customers into the same feature space.
     """
-    # AI-assisted reference code (see original project disclosure).
-    # Student 4: Sarah Alshmrani - review, test and explain: Apply log transform
+    # AI-assisted reference code.
     logged = log_transform(rfm)
-    # TODO (Student 4: Sarah Alshmrani): Fit StandardScaler to logged values, log shape and return scaled array and fitted scaler.
     scaler = StandardScaler()
     X = scaler.fit_transform(logged.to_numpy())
     logger.info("Scaled feature matrix: %s", X.shape)
@@ -115,5 +109,4 @@ def transform_rfm(rfm: pd.DataFrame) -> tuple[np.ndarray, StandardScaler]:
 
 def transform_new(rfm: pd.DataFrame, scaler: StandardScaler) -> np.ndarray:
     """Apply the *already fitted* log + scaling to new customers (no refitting)."""
-    # TODO (Student 4: Sarah Alshmrani): Implement transform_new using the documented interface.
     return scaler.transform(log_transform(rfm).to_numpy())

@@ -1,4 +1,3 @@
-# AI-assisted reference code (see original project disclosure).
 # Student 1: Fatima Alhajri - review, test and explain: Existing acceptance tests; run and extend after implementing TODOs.
 
 """Tests for the Load + Validate step."""

@@ -1,5 +1,4 @@
 # Shared: Student 5 (results); Student 4 (AI-assisted model training review).
-# Starter revision: TODO blocks are incomplete; retained code is reference scaffolding or AI-assisted as marked.
 
 """AI step: K-Means clustering of customers, evaluation and interpretation.
 
@@ -41,7 +40,6 @@ from src.utils import get_logger, resolve_path  # noqa: E402
 logger = get_logger(__name__)
 
 # Business segment names and the marketing actions recommended for each.
-# TODO (Student 5: Noura Alsultan): Write marketing recommendations for each segment.
 
 
 SEGMENT_RECOMMENDATIONS: dict[str, list[str]] = {
@@ -76,15 +74,13 @@ def segment_recommendations(segment_name: str) -> list[str]:
 # --------------------------------------------------------------------------- #
 # Evaluation over k
 # --------------------------------------------------------------------------- #
-# AI-assisted reference code (see original project disclosure).
-# Student 4: Sarah Alshmrani - review, test and explain: _fit_kmeans
+# AI-assisted reference code 
 def _fit_kmeans(X: np.ndarray, k: int, seed: int, n_init: int) -> KMeans:
     """Fit one K-Means model (helper used by evaluation and training)."""
     return KMeans(n_clusters=k, random_state=seed, n_init=n_init).fit(X)
 
 
-# AI-assisted reference code (see original project disclosure).
-# Student 4: Sarah Alshmrani - review, test and explain: evaluate_k_range
+# AI-assisted reference code 
 def evaluate_k_range(
     X: np.ndarray, k_range: range | list[int], seed: int = 42, n_init: int = 10
 ) -> pd.DataFrame:
@@ -121,8 +117,7 @@ def evaluate_k_range(
     return pd.DataFrame(rows)
 
 
-# AI-assisted reference code (see original project disclosure).
-# Student 4: Sarah Alshmrani - review, test and explain: best_k_by_silhouette
+# AI-assisted reference code
 def best_k_by_silhouette(metrics: pd.DataFrame) -> int:
     """Return the k with the highest silhouette score (a data-driven suggestion)."""
     return int(metrics.loc[metrics["silhouette"].idxmax(), "k"])
@@ -130,7 +125,6 @@ def best_k_by_silhouette(metrics: pd.DataFrame) -> int:
 
 def plot_k_evaluation(metrics: pd.DataFrame, chosen_k: int | None = None) -> Figure:
     """Plot the elbow (inertia), silhouette, Davies-Bouldin and Calinski-Harabasz curves."""
-    # TODO (Student 5: Noura Alsultan): Implement plot_k_evaluation using the documented interface.
     specs = [
         ("inertia", "Elbow method (inertia, lower = tighter)"),
         ("silhouette", "Silhouette score (higher = better)"),
@@ -150,7 +144,6 @@ def plot_k_evaluation(metrics: pd.DataFrame, chosen_k: int | None = None) -> Fig
 
 def plot_elbow(metrics: pd.DataFrame) -> Figure:
     """Elbow curve only (inertia vs. k)."""
-    # TODO (Student 5: Noura Alsultan): Implement plot_elbow using the documented interface.
     fig, ax = plt.subplots(figsize=(6, 4))
     ax.plot(metrics["k"], metrics["inertia"], marker="o")
     ax.set(title="Elbow method", xlabel="k", ylabel="Inertia")
@@ -160,7 +153,6 @@ def plot_elbow(metrics: pd.DataFrame) -> Figure:
 
 def plot_silhouette(metrics: pd.DataFrame) -> Figure:
     """Silhouette curve only (silhouette vs. k)."""
-    # TODO (Student 5: Noura Alsultan): Implement plot_silhouette using the documented interface.
     fig, ax = plt.subplots(figsize=(6, 4))
     ax.plot(metrics["k"], metrics["silhouette"], marker="o", color="#e07a5f")
     ax.set(title="Silhouette score by k", xlabel="k", ylabel="Silhouette")
@@ -170,8 +162,7 @@ def plot_silhouette(metrics: pd.DataFrame) -> Figure:
 # --------------------------------------------------------------------------- #
 # Training
 # --------------------------------------------------------------------------- #
-# AI-assisted reference code (see original project disclosure).
-# Student 4: Sarah Alshmrani - review, test and explain: train_kmeans
+# AI-assisted reference code
 def train_kmeans(
     X: np.ndarray, k: int, seed: int = 42, n_init: int = 10
 ) -> tuple[KMeans, np.ndarray]:
@@ -196,8 +187,7 @@ def train_kmeans(
     return model, model.labels_
 
 
-# AI-assisted reference code (see original project disclosure).
-# Student 4: Sarah Alshmrani - review, test and explain: clustering_metrics
+# AI-assisted reference code
 def clustering_metrics(X: np.ndarray, labels: np.ndarray) -> dict[str, float]:
     """Compute silhouette, Davies-Bouldin and Calinski-Harabasz for one labelling."""
     return {
@@ -207,8 +197,7 @@ def clustering_metrics(X: np.ndarray, labels: np.ndarray) -> dict[str, float]:
     }
 
 
-# AI-assisted reference code (see original project disclosure).
-# Student 5: Noura Alsultan - review, test and explain: stability_check
+# AI-assisted reference code 
 def stability_check(
     X: np.ndarray, k: int, reference_labels: np.ndarray, seeds: list[int], n_init: int = 10
 ) -> float:
@@ -241,7 +230,6 @@ def cluster_profiles(rfm_with_labels: pd.DataFrame) -> pd.DataFrame:
     Returns:
         One row per cluster, sorted by cluster id.
     """
-    # TODO (Student 5: Noura Alsultan): Compute group sizes, percentages, mean/median RFM and revenue shares.
     df = rfm_with_labels
     grouped = df.groupby("Cluster")
     profiles = pd.DataFrame({
@@ -254,8 +242,7 @@ def cluster_profiles(rfm_with_labels: pd.DataFrame) -> pd.DataFrame:
     total_revenue = df["Monetary"].sum()
     profiles["pct_revenue"] = (grouped["Monetary"].sum() / total_revenue * 100).round(2)
 
-    # AI-assisted reference code (see original project disclosure).
-    # Student 5: Noura Alsultan - review, test and explain: Log-RFM z-score calculation
+    # AI-assisted reference code
     logged = np.log1p(df[RFM_COLUMNS].astype(float))
     z = (logged - logged.mean()) / logged.std(ddof=0)
     for col in RFM_COLUMNS:
@@ -263,7 +250,6 @@ def cluster_profiles(rfm_with_labels: pd.DataFrame) -> pd.DataFrame:
     return profiles.sort_index()
 
 
-    # TODO (Student 5: Noura Alsultan): Implement _base_segment_name using the documented interface.
 def _base_segment_name(z_r: float, z_f: float, z_m: float,
                        champion_value_z: float, at_risk_value_z: float) -> str:
     """Rule that maps a cluster's relative R/F/M position to a business name.
@@ -284,8 +270,7 @@ def _base_segment_name(z_r: float, z_f: float, z_m: float,
     return "Hibernating / Lost"
 
 
-# AI-assisted reference code (see original project disclosure).
-# Student 5: Noura Alsultan - review, test and explain: name_segments
+# AI-assisted reference code
 def name_segments(
     profiles: pd.DataFrame, champion_value_z: float = 0.75, at_risk_value_z: float = -0.25
 ) -> dict[int, str]:
@@ -331,8 +316,7 @@ def name_segments(
     return dict(sorted(final.items()))
 
 
-# AI-assisted reference code (see original project disclosure).
-# Student 5: Noura Alsultan - review, test and explain: plot_clusters_pca
+# AI-assisted reference code 
 def plot_clusters_pca(X: np.ndarray, labels: np.ndarray,
                       names: dict[int, str] | None = None, seed: int = 42) -> Figure:
     """2-D PCA projection of the scaled RFM space, coloured by cluster."""
@@ -356,7 +340,6 @@ def plot_clusters_pca(X: np.ndarray, labels: np.ndarray,
 
 def plot_snake(profiles: pd.DataFrame, names: dict[int, str] | None = None) -> Figure:
     """Snake plot: relative (z-scored) R, F, M of each cluster."""
-    # TODO (Student 5: Noura Alsultan): Implement plot_snake using the documented interface.
     z_cols = [f"z_{c}" for c in RFM_COLUMNS]
     fig, ax = plt.subplots(figsize=(8, 5))
     for cluster, row in profiles[z_cols].iterrows():
@@ -372,7 +355,6 @@ def plot_snake(profiles: pd.DataFrame, names: dict[int, str] | None = None) -> F
 
 def plot_segment_bars(profiles: pd.DataFrame, names: dict[int, str]) -> Figure:
     """Bar chart comparing each segment's share of customers vs. share of revenue."""
-    # TODO (Student 5: Noura Alsultan): Implement plot_segment_bars using the documented interface.
     labels = [names[int(c)] for c in profiles.index]
     x = np.arange(len(labels))
     fig, ax = plt.subplots(figsize=(9, 4.5))
@@ -388,8 +370,7 @@ def plot_segment_bars(profiles: pd.DataFrame, names: dict[int, str]) -> Figure:
 # --------------------------------------------------------------------------- #
 # Baseline: classic RFM quintile scoring
 # --------------------------------------------------------------------------- #
-# AI-assisted reference code (see original project disclosure).
-# Student 5: Noura Alsultan - review, test and explain: rfm_quintile_segments
+# AI-assisted reference code 
 def rfm_quintile_segments(rfm: pd.DataFrame) -> pd.DataFrame:
     """Classic rule-based RFM: score R, F, M from 1-5 by quintile, then apply rules.
 
@@ -414,8 +395,7 @@ def rfm_quintile_segments(rfm: pd.DataFrame) -> pd.DataFrame:
     return scores
 
 
-# AI-assisted reference code (see original project disclosure).
-# Student 5: Noura Alsultan - review, test and explain: baseline_comparison
+# AI-assisted reference code 
 def baseline_comparison(
     rfm_labeled: pd.DataFrame, X: np.ndarray
 ) -> tuple[pd.DataFrame, dict[str, float]]:
@@ -453,7 +433,6 @@ def validate_rfm_input(recency: float, frequency: float, monetary: float) -> Non
     Raises:
         ValueError: If a value is missing, not numeric, or out of range.
     """
-    # TODO (Student 5: Noura Alsultan): Implement validate_rfm_input using the documented interface.
     values = {"Recency": recency, "Frequency": frequency, "Monetary": monetary}
     for name, value in values.items():
         if value is None or isinstance(value, bool):
@@ -472,8 +451,7 @@ def validate_rfm_input(recency: float, frequency: float, monetary: float) -> Non
         raise ValueError("Monetary (total spend) must be greater than 0.")
 
 
-# AI-assisted reference code (see original project disclosure).
-# Student 5: Noura Alsultan - review, test and explain: predict_customer
+# AI-assisted reference code
 def predict_customer(
     recency: float,
     frequency: float,
@@ -510,8 +488,7 @@ def predict_customer(
             "recommendations": segment_recommendations(segment)}
 
 
-# AI-assisted reference code (see original project disclosure).
-# Student 5: Noura Alsultan - review, test and explain: save_model
+# AI-assisted reference code
 def save_model(bundle: dict[str, Any], path: str | Path) -> Path:
     """Save the model bundle (model, scaler, names, caps) with joblib.
 
@@ -525,8 +502,7 @@ def save_model(bundle: dict[str, Any], path: str | Path) -> Path:
     return out
 
 
-# AI-assisted reference code (see original project disclosure).
-# Student 5: Noura Alsultan - review, test and explain: load_model
+# AI-assisted reference code
 def load_model(path: str | Path) -> dict[str, Any]:
     """Load a model bundle saved by ``save_model``.
 
